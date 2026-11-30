@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="en" data-concept="a">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>OASO Consulting | Website look and feel demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif&display=swap">
+<style>
+/* ===== OASO demo · tokens ===== */
+:root{
+  --bg:#F6F5F2; --surface:#FFFFFF; --surface2:#EDEBE6; --ink:#0B0D10; --muted:#565D68; --line:rgba(11,13,16,.14);
+  --accent:#2347E6; --accent-ink:#FFFFFF;
+  --d-bg:#0B0D10; --d-surface:#15181D; --d-ink:#F3F2EE; --d-muted:#9AA1AC; --d-line:rgba(243,242,238,.16); --d-accent:#7C98FF;
+  --good:#1F6F46; --warn:#8A5800; --crit:#A8281F;
+  --f-display:"Geist","Helvetica Neue",Arial,sans-serif; --f-body:"Geist","Helvetica Neue",Arial,sans-serif;
+  --f-mono:"Geist Mono",ui-monospace,Menlo,Consolas,monospace;
+  --h-weight:600; --h-track:-.045em; --h-lh:.98; --h-scale:1;
+  --ease:cubic-bezier(.2,.7,.2,1);
+  /* section-scoped tokens (light default) */
+  --s-bg:var(--bg); --s-surface:var(--surface); --s-ink:var(--ink); --s-muted:var(--muted); --s-line:var(--line); --s-accent:var(--accent); --s-accent-ink:var(--accent-ink);
+}
+html[data-concept="b"]{--accent:#A8561F;--d-accent:#E58F55;--f-display:"Instrument Serif",Georgia,serif;--h-weight:400;--h-track:-.015em;--h-lh:.96;--h-scale:1.14;--bg:#F4F2EE;--surface2:#EAE6DF}
+html[data-theme="dark"]{
+  --bg:#0B0D10; --surface:#15181D; --surface2:#1D2127; --ink:#F3F2EE; --muted:#9AA1AC; --line:rgba(243,242,238,.16);
+  --accent:#7C98FF; --accent-ink:#0B0D10; --good:#5FCB95; --warn:#E3B04B; --crit:#FF8A80; color-scheme:dark}
+html[data-theme="dark"][data-concept="b"]{--accent:#E58F55;--bg:#12100E;--surface:#1B1815;--surface2:#24201C}
+.tone-dark{--s-bg:var(--d-bg);--s-surface:var(--d-surface);--s-ink:var(--d-ink);--s-muted:var(--d-muted);--s-line:var(--d-line);--s-accent:var(--d-accent);--s-accent-ink:#0B0D10}
+html[data-concept="b"] .tone-dark{--s-bg:#16120F;--s-surface:#1F1A16}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 var(--f-body);-webkit-font-smoothing:antialiased;
+  padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+a{color:inherit}
+p{margin:0;max-width:62ch}
+h1,h2,h3,h4{font-family:var(--f-display);font-weight:var(--h-weight);letter-spacing:var(--h-track);line-height:var(--h-lh);margin:0;text-wrap:balance}
+:focus-visible{outline:2px solid var(--s-accent);outline-offset:3px;border-radius:4px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--ink);color:var(--bg);padding:10px 16px;z-index:100;border-radius:8px}
+.skip:focus{left:8px}
+.sec{background:var(--s-bg);color:var(--s-ink)}
+.in{max-width:1240px;margin:0 auto;padding-inline:max(20px,env(safe-area-inset-left,0px))}
+.pad{padding-block:clamp(72px,10vw,140px)}
+.eyebrow{font:500 12px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--s-muted)}
+.eyebrow.ac{color:var(--s-accent)}
+.h2{font-size:calc(clamp(2.2rem,5.6vw,4.6rem)*var(--h-scale))}
+.lead{font-size:clamp(1.05rem,1.6vw,1.25rem);color:var(--s-muted);line-height:1.55}
+.btn{display:inline-flex;align-items:center;gap:10px;font:500 15px var(--f-body);text-decoration:none;border-radius:99px;padding:14px 26px;min-height:48px;border:1px solid transparent;cursor:pointer;transition:transform .18s var(--ease),background .18s,color .18s}
+.btn.p{background:var(--s-accent);color:var(--s-accent-ink)}
+.btn.p:hover{transform:translateY(-2px)}
+.btn.s{border-color:var(--s-ink);color:var(--s-ink);background:transparent}
+.btn.s:hover{background:var(--s-ink);color:var(--s-bg)}
+.lnk{display:inline-flex;gap:8px;font-weight:500;text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:3px;color:var(--s-ink)}
+.lnk:hover{color:var(--s-accent)}
+.ar{transition:transform .18s var(--ease)} a:hover .ar,.btn:hover .ar{transform:translateX(4px)}
+.rv{transform:translateY(22px);transition:transform .8s var(--ease)}
+.rv.on{transform:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.rv{transform:none}}
+
+/* ===== nav ===== */
+header.nav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.nav .in{display:flex;align-items:center;gap:28px;height:64px}
+.wm{font:700 17px var(--f-body);letter-spacing:.26em;text-decoration:none;color:var(--ink)}
+.wm small{font:500 9px var(--f-mono);letter-spacing:.12em;color:var(--muted);margin-left:10px;vertical-align:middle}
+.nav nav{display:flex;gap:26px;margin-left:auto;font-size:14.5px;font-weight:500}
+.nav nav a{text-decoration:none;color:var(--muted);padding:6px 0}
+.nav nav a:hover{color:var(--ink)}
+.nav .btn{padding:10px 20px;min-height:42px;font-size:14px;background:var(--accent);color:var(--accent-ink)}
+.burger{display:none;margin-left:auto;background:none;border:1px solid var(--line);color:var(--ink);border-radius:99px;width:44px;height:44px;font:500 18px var(--f-mono);cursor:pointer}
+@media(max-width:960px){.nav nav,.nav .btn{display:none}.burger{display:block}
+  .nav.open nav{display:flex;flex-direction:column;position:absolute;top:64px;left:0;right:0;background:var(--bg);padding:12px 20px 28px;gap:0;border-bottom:1px solid var(--line)}
+  .nav.open nav a{font-size:1.4rem;padding:14px 0;border-bottom:1px solid var(--line);color:var(--ink);font-family:var(--f-display)}}
+
+/* ===== hero ===== */
+.hero{position:relative;overflow:hidden;isolation:isolate}
+.hero .art{position:absolute;inset:0;z-index:-1}
+.hero .art svg{width:100%;height:100%;display:block}
+.hero .art::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--s-bg) 8%,color-mix(in srgb,var(--s-bg) 55%,transparent) 55%,transparent 100%)}
+.hero .in{padding-block:clamp(56px,8vw,112px) clamp(56px,8vw,96px);display:grid;gap:clamp(30px,4vw,48px)}
+.hero h1{font-size:calc(clamp(2.6rem,6.6vw,6.2rem)*var(--h-scale));max-width:15ch;min-height:2.05em}
+.hero .lead{max-width:50ch}
+.hero .ctas{display:flex;gap:14px;flex-wrap:wrap}
+.hline{width:100%;max-width:760px}
+.hline svg{display:block;width:100%;height:auto;overflow:visible}
+.hline path{fill:none;stroke:var(--s-accent);stroke-width:2.5;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}
+.hline circle{fill:var(--s-accent)}
+@media(prefers-reduced-motion:no-preference){.hline.play path{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 2.8s var(--ease) .3s forwards}.hline.play circle{opacity:0;animation:pop .4s 3s forwards}}
+@keyframes draw{to{stroke-dashoffset:0}} @keyframes pop{to{opacity:1}}
+.gauge{position:absolute;right:max(20px,calc((100vw - 1240px)/2 + 20px));bottom:clamp(40px,6vw,84px);width:min(340px,calc(100% - 40px));background:color-mix(in srgb,var(--s-surface) 92%,transparent);backdrop-filter:blur(10px);border:1px solid var(--s-line);border-radius:14px;padding:18px 20px;font-size:13.5px}
+.gauge .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.gauge .tag{font:500 10px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--s-line);padding:3px 8px;border-radius:99px;color:var(--s-muted)}
+.gauge .r{display:grid;grid-template-columns:1fr auto;gap:6px 12px;padding:8px 0;border-top:1px solid var(--s-line);align-items:center}
+.st{font:500 11px var(--f-mono);display:inline-flex;gap:6px;align-items:center}
+.st::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.st.g{color:#5FCB95}.st.w{color:#E3B04B}.st.o{color:var(--s-muted)}
+@media(max-width:1100px){.gauge{position:relative;right:auto;bottom:auto;margin:0 max(20px,env(safe-area-inset-left,0px)) 56px;width:auto;max-width:420px}.hero .art::after{background:linear-gradient(180deg,var(--s-bg) 20%,color-mix(in srgb,var(--s-bg) 60%,transparent) 100%)}}
+
+/* ===== pillars ===== */
+.pillars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--s-line);margin-top:clamp(40px,6vw,72px)}
+.pillar{padding:28px 24px 8px 0;border-right:1px solid var(--s-line);padding-left:24px;display:grid;gap:14px;align-content:start}
+.pillar:first-child{padding-left:0}.pillar:last-child{border-right:0}
+.pillar h3{font-size:calc(clamp(1.6rem,3vw,2.5rem)*var(--h-scale))}
+.pillar p{color:var(--s-muted);font-size:.98rem}
+.pillar .k{font:500 11px var(--f-mono);color:var(--s-accent);letter-spacing:.1em}
+@media(max-width:860px){.pillars{grid-template-columns:1fr 1fr}.pillar{padding:24px 16px 24px 0;border-bottom:1px solid var(--s-line)}.pillar:nth-child(2n){border-right:0;padding-left:20px}.pillar:nth-child(2n+1){padding-left:0}}
+@media(max-width:520px){.pillars{grid-template-columns:1fr}.pillar{border-right:0;padding-left:0!important}}
+
+/* ===== practices ===== */
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-block:28px 36px}
+.chip{font:500 13px var(--f-body);padding:10px 18px;border-radius:99px;border:1px solid var(--s-line);background:transparent;color:var(--s-ink);cursor:pointer;min-height:44px}
+.chip[aria-pressed="true"]{background:var(--s-ink);color:var(--s-bg);border-color:var(--s-ink)}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media(max-width:980px){.cards{grid-template-columns:1fr 1fr}}@media(max-width:620px){.cards{grid-template-columns:1fr}}
+.card{background:var(--s-surface);border:1px solid var(--s-line);border-radius:16px;padding:0;overflow:hidden;display:flex;flex-direction:column;transition:transform .3s var(--ease),border-color .3s;min-width:0}
+.card:hover{transform:translateY(-4px);border-color:var(--s-accent)}
+.card.hide{display:none}
+.card .vis{height:150px;background:var(--surface2);border-bottom:1px solid var(--s-line);display:flex;align-items:center;justify-content:center;padding:18px}
+.card .vis svg{width:100%;height:100%;max-width:240px}
+.card .bd{padding:22px 22px 24px;display:grid;gap:12px;flex:1;align-content:start}
+.card .n{font:500 11px var(--f-mono);letter-spacing:.1em;color:var(--s-accent)}
+.card h3{font-size:calc(1.5rem*var(--h-scale));line-height:1.05;letter-spacing:-.02em}
+html[data-concept="b"] .card h3{letter-spacing:0}
+.card p{color:var(--s-muted);font-size:.95rem;line-height:1.5}
+.card ul{margin:0;padding:12px 0 0;border-top:1px solid var(--s-line);list-style:none;display:grid;gap:4px;font-size:.88rem;font-family:var(--f-mono);color:var(--s-ink)}
+.card ul li::before{content:"+ ";color:var(--s-accent)}
+.card .go{margin-top:auto;padding-top:6px;font-weight:500;font-size:.93rem;color:var(--s-ink);text-decoration:none}
+.note{font:400 12px var(--f-mono);color:var(--s-muted);margin-top:18px}
+.rb{margin-top:28px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 40px;align-items:center;border:1px solid var(--s-accent);border-radius:16px;padding:clamp(22px,3vw,34px)}
+.rb h3{font-size:calc(1.9rem*var(--h-scale));margin-block:6px 10px}
+.rb p{color:var(--s-muted)}
+@media(max-width:760px){.rb{grid-template-columns:1fr}}
+
+/* ===== data centre ===== */
+.dc .grid2{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(30px,5vw,80px);align-items:start}
+@media(max-width:900px){.dc .grid2{grid-template-columns:1fr}}
+.dc h2{font-size:calc(clamp(2.2rem,5vw,4.2rem)*var(--h-scale))}
+.rail{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;margin-top:44px;position:relative}
+.rail button{all:unset;cursor:pointer;display:block;padding:20px 8px 0 0;border-top:2px solid var(--s-line);position:relative;font-size:13.5px;font-weight:500;color:var(--s-muted);transition:color .2s}
+.rail button::before{content:"";position:absolute;top:-7px;left:0;width:12px;height:12px;border-radius:50%;background:var(--s-bg);border:2px solid var(--s-muted);transition:all .2s}
+.rail button[aria-selected="true"]{color:var(--s-ink);border-top-color:var(--s-accent)}
+.rail button[aria-selected="true"]::before{background:var(--s-accent);border-color:var(--s-accent);transform:scale(1.25)}
+.rail button:focus-visible{outline:2px solid var(--s-accent);outline-offset:4px}
+.rail button small{display:block;font:500 10px var(--f-mono);letter-spacing:.08em;color:var(--s-muted);margin-bottom:4px}
+@media(max-width:700px){.rail{grid-template-columns:1fr;margin-top:30px}.rail button{border-top:0;border-left:2px solid var(--s-line);padding:0 0 20px 22px}.rail button::before{top:2px;left:-7px}.rail button[aria-selected="true"]{border-left-color:var(--s-accent)}}
+.panel{margin-top:30px;border:1px solid var(--s-line);background:var(--s-surface);border-radius:16px;padding:clamp(20px,3vw,32px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+@media(max-width:760px){.panel{grid-template-columns:1fr}}
+.panel h4{font:500 11px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--s-accent);margin-bottom:8px}
+.panel p{font-size:.97rem;color:var(--s-ink)}
+.panel .t{grid-column:1/-1;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:baseline;border-bottom:1px solid var(--s-line);padding-bottom:16px}
+.panel .t b{font:var(--h-weight) calc(1.7rem*var(--h-scale))/1.1 var(--f-display);letter-spacing:var(--h-track)}
+.ov{margin-top:16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.sw{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:12px;font:500 13px var(--f-mono);color:var(--s-ink)}
+.sw i{width:44px;height:26px;border-radius:99px;border:1px solid var(--s-muted);position:relative;transition:background .2s}
+.sw i::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--s-ink);transition:transform .2s var(--ease)}
+.sw[aria-checked="true"] i{background:var(--s-accent);border-color:var(--s-accent)}
+.sw[aria-checked="true"] i::after{transform:translateX(18px);background:var(--s-accent-ink)}
+.ovbox{display:none;margin-top:14px;border:1px dashed var(--s-accent);border-radius:12px;padding:14px 18px;font:500 12.5px/1.7 var(--f-mono);color:var(--s-accent)}
+.ovbox.on{display:block}
+.dc .art2{margin-top:34px;border:1px solid var(--s-line);border-radius:14px;overflow:hidden}
+.dc .art2 svg{display:block;width:100%;height:auto}
+
+/* ===== method ===== */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:56px;position:relative}
+.steps::before{content:"";position:absolute;left:0;right:0;top:14px;height:2px;background:var(--s-line)}
+.steps .pg{position:absolute;left:0;top:14px;height:2px;background:var(--s-accent);width:0;transition:width 1.6s var(--ease)}
+.steps.on .pg{width:100%}
+.step{position:relative;padding:44px 24px 0 0;display:grid;gap:10px;align-content:start}
+.step::before{content:"";position:absolute;top:7px;left:0;width:16px;height:16px;border-radius:50%;background:var(--s-bg);border:2px solid var(--s-accent)}
+.step h3{font-size:calc(1.8rem*var(--h-scale))}
+.step p{color:var(--s-muted);font-size:.97rem}
+.step .pl{font:500 11px var(--f-mono);letter-spacing:.1em;color:var(--s-accent)}
+@media(max-width:860px){.steps{grid-template-columns:1fr 1fr;row-gap:36px}.steps::before,.steps .pg{display:none}.step{padding-top:36px;border-top:2px solid var(--s-line)}.step::before{top:-9px}}
+@media(max-width:520px){.steps{grid-template-columns:1fr}}
+.chain{margin-top:56px;border:1px solid var(--s-line);border-radius:16px;background:var(--s-surface);padding:22px;overflow-x:auto}
+.chain ol{display:flex;gap:0;margin:0;padding:0;list-style:none;min-width:760px}
+.chain li{flex:1;padding:0 14px 0 0;font-size:.9rem;font-weight:500;position:relative}
+.chain li::after{content:"→";position:absolute;right:14px;top:0;color:var(--s-accent)}
+.chain li:last-child::after{display:none}
+.chain li small{display:block;font:500 10px var(--f-mono);letter-spacing:.08em;color:var(--s-muted);margin-bottom:6px}
+
+/* ===== audiences ===== */
+.aud{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(24px,4vw,64px);margin-top:48px;align-items:start}
+@media(max-width:860px){.aud{grid-template-columns:1fr}}
+.tabs{display:grid;border-top:1px solid var(--s-line)}
+.tabs button{all:unset;cursor:pointer;padding:20px 8px 20px 0;border-bottom:1px solid var(--s-line);font:var(--h-weight) calc(1.5rem*var(--h-scale))/1.1 var(--f-display);letter-spacing:-.02em;color:var(--s-muted);display:flex;justify-content:space-between;gap:12px;align-items:center;transition:color .2s,padding .3s var(--ease)}
+html[data-concept="b"] .tabs button{letter-spacing:0}
+.tabs button[aria-selected="true"]{color:var(--s-ink);padding-left:14px}
+.tabs button[aria-selected="true"]::after{content:"→";color:var(--s-accent)}
+.tabs button:focus-visible{outline:2px solid var(--s-accent);outline-offset:2px}
+.apanel{background:var(--s-surface);border:1px solid var(--s-line);border-radius:18px;padding:clamp(24px,4vw,44px);display:grid;gap:22px}
+.apanel h3{font-size:calc(clamp(1.8rem,3.4vw,2.8rem)*var(--h-scale))}
+.apanel ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.apanel li{padding-left:22px;position:relative;color:var(--s-muted)}
+.apanel li::before{content:"";position:absolute;left:0;top:.7em;width:10px;height:2px;background:var(--s-accent)}
+.apanel .teaming{border-left:3px solid var(--s-accent);padding:4px 0 4px 18px;font:var(--h-weight) 1.35rem/1.25 var(--f-display);letter-spacing:-.01em}
+
+/* ===== capability / insights ===== */
+.cap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,64px);margin-top:48px}
+@media(max-width:900px){.cap{grid-template-columns:1fr}}
+.doc{background:var(--s-surface);border:1px solid var(--s-line);border-radius:14px;padding:30px;display:grid;gap:18px;align-content:start}
+.doc .sheet{height:200px;border-radius:6px;background:var(--surface2);border:1px solid var(--s-line);padding:20px;display:grid;gap:9px;align-content:start;position:relative;max-width:260px}
+.doc .sheet i{display:block;height:6px;background:var(--s-line);border-radius:3px}
+.doc .sheet i.h{height:14px;width:60%;background:var(--s-ink);opacity:.8}
+.doc .sheet i.a{width:40%;background:var(--s-accent)}
+.doc small{font:500 11px var(--f-mono);color:var(--s-muted);letter-spacing:.04em}
+.ins{display:grid;border-top:1px solid var(--s-line)}
+.ins a{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:18px;padding:22px 0;border-bottom:1px solid var(--s-line);text-decoration:none;align-items:baseline;transition:padding .3s var(--ease)}
+.ins a:hover{padding-left:10px}
+.ins a:hover b{color:var(--s-accent)}
+.ins span{font:500 11px var(--f-mono);letter-spacing:.08em;color:var(--s-muted);text-transform:uppercase}
+.ins b{font:var(--h-weight) calc(1.45rem*var(--h-scale))/1.15 var(--f-display);letter-spacing:-.015em;transition:color .2s}
+@media(max-width:600px){.ins a{grid-template-columns:1fr;gap:6px}.ins a .ar{display:none}}
+
+/* ===== contact ===== */
+.cta-h{font-size:calc(clamp(2.4rem,7vw,6rem)*var(--h-scale));max-width:13ch}
+.cgrid{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:clamp(30px,5vw,80px);align-items:start}
+@media(max-width:900px){.cgrid{grid-template-columns:1fr}}
+form{display:grid;gap:16px;background:var(--s-surface);border:1px solid var(--s-line);border-radius:18px;padding:clamp(22px,3vw,34px)}
+.f{display:grid;gap:6px}
+label{font:500 12px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--s-muted)}
+input,select,textarea{font:400 16px var(--f-body);color:var(--s-ink);background:transparent;border:1px solid var(--s-line);border-radius:10px;padding:13px 14px;min-height:48px;width:100%}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--s-accent);outline-offset:1px;border-color:var(--s-accent)}
+select option{color:#0B0D10}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:560px){.row2{grid-template-columns:1fr}}
+.cons{display:grid;grid-template-columns:22px 1fr;gap:12px;font:400 13.5px/1.5 var(--f-body);letter-spacing:0;text-transform:none;color:var(--s-muted);align-items:start}
+.cons input{min-height:0;width:20px;height:20px;margin-top:2px;accent-color:var(--s-accent)}
+.err{color:var(--crit);font:500 12px var(--f-mono);min-height:1em}
+html[data-theme="dark"] .err,.tone-dark .err{color:#FF8A80}
+.ok{display:none;padding:26px;border:1px solid var(--s-accent);border-radius:12px}
+.ok.on{display:block}
+.ok h3{font-size:1.8rem;margin-bottom:8px}
+
+/* ===== footer ===== */
+footer .scope{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,4vw,60px);padding-block:56px;border-bottom:1px solid var(--s-line)}
+@media(max-width:760px){footer .scope{grid-template-columns:1fr}}
+footer h4{font:500 12px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--s-accent);margin-bottom:12px}
+footer ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;color:var(--s-muted);font-size:.95rem}
+footer .base{display:flex;gap:14px 30px;flex-wrap:wrap;justify-content:space-between;padding-block:28px 120px;font-size:13px;color:var(--s-muted)}
+footer .base a{text-decoration:none;margin-right:18px}footer .base a:hover{color:var(--s-ink)}
+
+/* ===== demo control ===== */
+.demo{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));z-index:80;font:500 13px var(--f-body);color:#F3F2EE}
+.demo>button{all:unset;cursor:pointer;background:#0B0D10;color:#F3F2EE;border:1px solid rgba(243,242,238,.3);border-radius:99px;padding:12px 18px;font:500 12px var(--f-mono);letter-spacing:.08em;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3)}
+.demo>button:focus-visible{outline:2px solid #7C98FF;outline-offset:2px}
+.demo>button b{width:8px;height:8px;border-radius:50%;background:#7C98FF}
+.demo .box{display:none;position:absolute;right:0;bottom:56px;width:min(340px,calc(100vw - 28px));background:#0B0D10;border:1px solid rgba(243,242,238,.22);border-radius:16px;padding:18px;box-shadow:0 12px 40px rgba(0,0,0,.4);max-height:calc(100vh - 100px);overflow:auto}
+.demo.open .box{display:grid;gap:16px}
+.demo h5{margin:0 0 8px;font:500 10.5px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:#9AA1AC}
+.demo .seg{display:flex;gap:6px;flex-wrap:wrap}
+.demo .seg button{all:unset;cursor:pointer;font:500 12.5px var(--f-body);padding:9px 14px;border:1px solid rgba(243,242,238,.25);border-radius:99px;min-height:20px}
+.demo .seg button[aria-pressed="true"]{background:#F3F2EE;color:#0B0D10;border-color:#F3F2EE}
+.demo .seg button:focus-visible{outline:2px solid #7C98FF;outline-offset:2px}
+.demo .hl{display:grid;gap:6px}
+.demo .hl button{all:unset;cursor:pointer;font:500 13px/1.3 var(--f-body);padding:10px 12px;border:1px solid rgba(243,242,238,.2);border-radius:10px;display:grid;gap:3px}
+.demo .hl button[aria-pressed="true"]{border-color:#7C98FF;background:rgba(124,152,255,.12)}
+.demo .hl button:focus-visible{outline:2px solid #7C98FF;outline-offset:2px}
+.demo .hl em{font:400 11px var(--f-mono);color:#E3B04B;font-style:normal}
+.demo p.m{font:400 11.5px/1.5 var(--f-mono);color:#9AA1AC;max-width:none}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav" id="nav">
+  <div class="in">
+    <a class="wm" href="#top" aria-label="OASO home">OASO<small>CONSULTING</small></a>
+    <nav id="menu" aria-label="Primary">
+      <a href="#practices">Expertise</a><a href="#datacenters">Data Centers</a><a href="#serve">Government &amp; Teaming</a><a href="#approach">Approach</a><a href="#insights">Insights</a><a href="#about">About</a>
+    </nav>
+    <a class="btn" href="#contact">Talk to OASO</a>
+    <button class="burger" id="burger" aria-expanded="false" aria-controls="menu" aria-label="Open menu">+</button>
+  </div>
+</header>
+
+<main id="main">
+<!-- 01 HERO -->
+<section class="sec tone-dark hero" id="top">
+  <div class="art" aria-hidden="true"><svg id="hallart" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"></svg></div>
+  <div class="in">
+    <p class="eyebrow ac">Government infrastructure, risk &amp; transformation advisory</p>
+    <h1 id="h1">Critical decisions. Clearer outcomes.</h1>
+    <p class="lead">OASO Consulting helps public agencies, infrastructure programs and enterprises turn operational complexity into clear requirements, stronger controls and confident execution.</p>
+    <div class="ctas"><a class="btn p" href="#practices">Explore our expertise <span class="ar">→</span></a><a class="btn s" href="#contact">Talk to OASO</a></div>
+    <div class="hline play" id="hline" aria-hidden="true"><svg viewBox="0 0 1200 150"><path id="hl" pathLength="1" d="M0 75 L1180 75"/><circle cx="1188" cy="75" r="6"/></svg></div>
+  </div>
+  <aside class="gauge" aria-label="Illustrative readiness interface">
+    <div class="top"><b style="font-weight:600">Readiness · Stage gate 04</b><span class="tag">Illustrative</span></div>
+    <div class="r"><span>Dependency map</span><span class="st g">Reviewed</span></div>
+    <div class="r"><span>Commissioning checklist</span><span class="st w">In review</span></div>
+    <div class="r"><span>Open decisions</span><span class="st w">Escalated</span></div>
+    <div class="r"><span>Go-live controls</span><span class="st o">Not started</span></div>
+  </aside>
+</section>
+
+<!-- 02 PILLARS -->
+<section class="sec pad" id="pillars">
+  <div class="in">
+    <p class="eyebrow ac rv">How we think</p>
+    <h2 class="h2 rv" style="max-width:16ch;margin-top:14px">From complexity to confident execution.</h2>
+    <div class="pillars rv">
+      <div class="pillar"><span class="k">P1</span><h3>People</h3><p>Clear owners, clear forums, decisions made by the right people at the right time.</p></div>
+      <div class="pillar"><span class="k">P2</span><h3>Process</h3><p>Requirements, workflows and procedures people can actually follow.</p></div>
+      <div class="pillar"><span class="k">P3</span><h3>Risk</h3><p>A shared language for risk and controls, with evidence behind every claim.</p></div>
+      <div class="pillar"><span class="k">P4</span><h3>Resilience</h3><p>Critical services and dependencies understood before they are tested.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 03 PRACTICES -->
+<section class="sec pad" id="practices" style="background:var(--bg)">
+  <div class="in">
+    <p class="eyebrow ac">Expertise</p>
+    <h2 class="h2" style="max-width:15ch;margin-top:14px">Six practices. One standard of rigour.</h2>
+    <p class="lead" style="margin-top:22px">Start with what you are facing. We show the practices that fit.</p>
+    <div class="chips" role="group" aria-label="Filter practices by who you are">
+      <button class="chip" data-f="all" aria-pressed="true">All practices</button>
+      <button class="chip" data-f="gov" aria-pressed="false">Government agencies</button>
+      <button class="chip" data-f="prime" aria-pressed="false">Prime contractors</button>
+      <button class="chip" data-f="dc" aria-pressed="false">Data center programs</button>
+      <button class="chip" data-f="ent" aria-pressed="false">Regulated enterprises</button>
+    </div>
+    <div class="cards" id="cards"></div>
+    <p class="note">Demo only: the audience filter mapping is an assumption for review. Each card links to a full service page in Phase 2.</p>
+
+    <div class="rb">
+      <div>
+        <p class="eyebrow ac">Cross-cutting offer</p>
+        <h3>Operational Roadblock Resolution</h3>
+        <p>Short, focused engagements to triage a stalled cross-functional initiative, frame root causes, assign accountable owners, set immediate stabilization steps and track remediation through leadership forums.</p>
+      </div>
+      <a class="btn p" href="#contact">Start a short engagement <span class="ar">→</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- 04 DATA CENTERS -->
+<section class="sec tone-dark pad dc" id="datacenters">
+  <div class="in">
+    <div class="grid2">
+      <div>
+        <p class="eyebrow ac">Critical infrastructure &amp; data centers</p>
+        <h2 style="margin-top:14px">Critical infrastructure demands critical clarity.</h2>
+      </div>
+      <div>
+        <p class="lead">Lifecycle risk and governance from planning through go-live and stabilization. OASO provides independent advisory and governance support. We do not design, build or operate facilities.</p>
+        <div style="margin-top:22px"><a class="lnk" href="#datacenters" style="color:var(--s-ink)">View lifecycle approach <span class="ar">→</span></a></div>
+      </div>
+    </div>
+
+    <div class="rail" role="tablist" aria-label="Project lifecycle stages" id="rail"></div>
+    <div class="panel" id="lpanel" role="tabpanel" aria-live="polite"></div>
+
+    <div class="ov">
+      <button class="sw" id="ovsw" role="switch" aria-checked="false"><i></i> Show governance overlay</button>
+      <span class="eyebrow">Stage content is illustrative</span>
+    </div>
+    <div class="ovbox" id="ovbox">GOVERNANCE OVERLAY → Lifecycle risk register · Dependency map · Stage-gate decision pack · Commissioning / go-live control checklist · Executive readiness dashboard</div>
+  </div>
+</section>
+
+<!-- 05 METHOD -->
+<section class="sec pad" id="approach">
+  <div class="in">
+    <p class="eyebrow ac">Our approach</p>
+    <h2 class="h2" style="max-width:14ch;margin-top:14px">Independent challenge, then a clear path.</h2>
+    <div class="steps" id="steps">
+      <div class="pg"></div>
+      <div class="step"><span class="pl">Diagnose</span><h3>Discover</h3><p>Scoped assessment of where the program or control environment stands today.</p></div>
+      <div class="step"><span class="pl">Design</span><h3>Design</h3><p>Frameworks, requirements, controls and procedures shaped around how you work.</p></div>
+      <div class="step"><span class="pl">Deliver / Embed</span><h3>Govern</h3><p>Governance cadence, escalation paths and evidence-based reporting.</p></div>
+      <div class="step"><span class="pl">Deliver / Embed</span><h3>Deliver</h3><p>Project-based or retained advisory that keeps the workstream moving.</p></div>
+    </div>
+    <p class="note">Engagement lengths are agreed per scope. No fixed durations are promised on this site.</p>
+    <div class="chain" aria-label="Risk to report chain">
+      <ol>
+        <li><small>STEP 1</small>Risk taxonomy</li><li><small>STEP 2</small>RCSA</li><li><small>STEP 3</small>Controls</li><li><small>STEP 4</small>Evidence</li><li><small>STEP 5</small>Remediation</li><li><small>STEP 6</small>Reporting</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- 06 WHO WE SERVE -->
+<section class="sec pad" id="serve" style="background:var(--bg)">
+  <div class="in">
+    <p class="eyebrow ac">Who we serve</p>
+    <h2 class="h2" style="max-width:12ch;margin-top:14px">Choose your path.</h2>
+    <div class="aud">
+      <div class="tabs" role="tablist" aria-label="Audience" id="tabs"></div>
+      <div class="apanel" id="apanel" role="tabpanel" aria-live="polite"></div>
+    </div>
+    <p class="note">Procurement is a target market. Registrations and credentials are shown only once verified.</p>
+  </div>
+</section>
+
+<!-- 07 CAPABILITY + INSIGHTS -->
+<section class="sec pad" id="insights">
+  <div class="in">
+    <p class="eyebrow ac">Capability &amp; insights</p>
+    <h2 class="h2" style="max-width:14ch;margin-top:14px">Read how we think.</h2>
+    <div class="cap">
+      <div class="doc">
+        <div class="sheet" aria-hidden="true"><i class="h"></i><i class="a"></i><i></i><i></i><i style="width:80%"></i><i></i><i style="width:55%"></i></div>
+        <div><h3 style="font-size:calc(1.7rem*var(--h-scale))">Capability statement</h3><p style="color:var(--s-muted);margin-top:6px;font-size:.96rem">A short overview of OASO's practices, approach and how to work with us.</p></div>
+        <a class="btn p" href="#contact" style="justify-self:start">Request capability statement <span class="ar">→</span></a>
+        <small>PDF · version and date shown once approved</small>
+      </div>
+      <div>
+        <div class="ins">
+          <a href="#insights"><span>Perspective</span><b>Why stage gates fail before the gate</b><i class="ar">→</i></a>
+          <a href="#insights"><span>Guide</span><b>A plain-language guide to RCSA</b><i class="ar">→</i></a>
+          <a href="#insights"><span>Perspective</span><b>Writing procedures people actually follow</b><i class="ar">→</i></a>
+        </div>
+        <p class="note">Sample titles for layout review only. Final articles come from the CMS.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 08 CONVERSION -->
+<section class="sec tone-dark pad" id="contact">
+  <div class="in">
+    <div class="cgrid">
+      <div>
+        <p class="eyebrow ac">Contact</p>
+        <h2 class="cta-h" style="margin-top:14px">Let's make the next decision clearer.</h2>
+        <p class="lead" style="margin-top:26px">Tell us what you are working on. A short message is enough. Please do not include sensitive or confidential documents here.</p>
+        <p class="eyebrow" style="margin-top:26px">Meeting link and general contact details appear here once configured</p>
+      </div>
+      <div>
+        <form id="form" novalidate>
+          <div class="row2">
+            <div class="f"><label for="nm">Name</label><input id="nm" name="name" autocomplete="name" required><span class="err" id="e-nm"></span></div>
+            <div class="f"><label for="og">Organization</label><input id="og" name="org" autocomplete="organization" required><span class="err" id="e-og"></span></div>
+          </div>
+          <div class="f"><label for="em">Business email</label><input id="em" name="email" type="email" autocomplete="email" required><span class="err" id="e-em"></span></div>
+          <div class="f"><label for="in">I'm interested in</label>
+            <select id="in"><option>Request capability statement</option><option>Discuss teaming</option><option>Explore infrastructure advisory</option><option>Book a discovery call</option><option>Operational Roadblock Resolution</option></select></div>
+          <div class="f"><label for="ms">Message</label><textarea id="ms" rows="4"></textarea></div>
+          <label class="cons" for="cs"><input type="checkbox" id="cs"><span>I agree to OASO contacting me about this enquiry, as described in the privacy notice. <span class="err" id="e-cs" style="display:block"></span></span></label>
+          <button class="btn p" type="submit" style="justify-self:start">Send message <span class="ar">→</span></button>
+        </form>
+        <div class="ok" id="ok" role="status"><h3>Thank you.</h3><p>This is a demo, so nothing was sent. In the live site this state confirms receipt and sets expectations for a reply.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="sec" id="about">
+  <div class="in">
+    <div class="scope">
+      <div><h4>What OASO does</h4><ul><li>Independent advisory and program governance</li><li>Risk, controls and assurance readiness</li><li>Requirements, process and documentation support</li><li>Operational resilience and third-party risk</li></ul></div>
+      <div><h4>What OASO does not do</h4><ul><li>Engineer, construct, own or operate data centers</li><li>Provide licensed engineering, legal or audit certification services</li><li>Implement cybersecurity controls</li><li>Guarantee procurement outcomes or compliance certification</li></ul></div>
+    </div>
+    <div class="base">
+      <div><b class="wm" style="font-size:15px">OASO</b> &nbsp; Legal entity name to be confirmed before launch.</div>
+      <div><a href="#about">Privacy</a><a href="#about">Accessibility</a><a href="#about">Terms</a><a href="#about">Cookies</a></div>
+    </div>
+  </div>
+</footer>
+
+<!-- demo controls -->
+<div class="demo" id="demo">
+  <div class="box" id="dbox">
+    <div><h5>Creative concept</h5><div class="seg" id="sg-c"><button data-v="a" aria-pressed="true">A · Control Room (cobalt)</button><button data-v="b" aria-pressed="false">B · Blueprint (copper)</button></div></div>
+    <div><h5>Theme</h5><div class="seg" id="sg-t"><button data-v="light" aria-pressed="true">Light</button><button data-v="dark" aria-pressed="false">Dark</button></div></div>
+    <div><h5>Headline options</h5><div class="hl" id="hl-list"></div></div>
+    <p class="m">Presenter panel. Not part of the website. Resize the browser to 390px to review mobile.</p>
+  </div>
+  <button id="dbtn" aria-expanded="false" aria-controls="dbox"><b></b>DEMO CONTROLS</button>
+</div>
+
+<script>
+(function(){
+var $=function(s,r){return (r||document).querySelector(s)}, $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var root=document.documentElement;
+
+/* ---- hero line ---- */
+function sm(a,b,x){var t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)}
+var W=1180,H=150,cy=H/2,d='';
+for(var i=0;i<=420;i++){var s=i/420,a=62*(1-sm(.04,.46,s)),ph=s*Math.PI*2*11;
+  var x=s*W+a*Math.cos(ph*1.07)+a*1.1,y=cy+a*Math.sin(ph)*.95+a*.25*Math.sin(ph*2.3);
+  if(s<.02){x=s*W;y=cy} d+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)+' ';}
+$('#hl').setAttribute('d',d); $('#hline circle').setAttribute('cx',W+8);
+
+/* ---- hero art: receding hall ---- */
+(function(){var g='',vx=1050,vy=380,i;
+  for(i=-6;i<=14;i++){var xx=i*140;g+='<line x1="'+xx+'" y1="900" x2="'+(vx+(xx-vx)*.08)+'" y2="'+(vy+(900-vy)*.08)+'" />'}
+  for(i=0;i<16;i++){var t=Math.pow(i/16,1.9),yy=vy+(900-vy)*(.08+t*.92);g+='<line x1="0" y1="'+yy.toFixed(1)+'" x2="1600" y2="'+yy.toFixed(1)+'" />'}
+  var racks='';
+  for(i=0;i<7;i++){var s=1-i*.12,rx=vx-300*s-40+(i*18),rw=70*s,rh=420*s,ry=vy+(900-vy)*.1*(1-s)+ (1-s)*120;
+    racks+='<rect x="'+(vx-520+i*95*s)+'" y="'+(vy-rh*.5+i*14)+'" width="'+(rw*1.0)+'" height="'+rh+'" />'}
+  $('#hallart').innerHTML='<defs><linearGradient id="gl" x1="0" x2="1"><stop offset="0" stop-color="currentColor" stop-opacity="0"/><stop offset="1" stop-color="currentColor" stop-opacity=".9"/></linearGradient></defs>'+
+  '<g stroke="#F3F2EE" stroke-opacity=".10" stroke-width="1" fill="none">'+g+'</g>'+
+  '<g stroke="#F3F2EE" stroke-opacity=".26" fill="none">'+racks+'</g>'+
+  '<g style="color:var(--s-accent)"><line x1="0" y1="'+vy+'" x2="1600" y2="'+vy+'" stroke="url(#gl)" stroke-width="2"/></g>';
+})();
+
+/* ---- practices ---- */
+var P=[
+ {n:'01',t:'Critical Infrastructure & Data Center Advisory',s:'Lifecycle risk and governance from planning through design coordination, build oversight, commissioning readiness, go-live and stabilization.',o:['Lifecycle risk register','Stage-gate decision pack','Executive readiness dashboard'],f:['dc','prime','gov'],v:'life'},
+ {n:'02',t:'Program / PMO Risk & Governance',s:'Governance for complex, multi-vendor initiatives: RAID management, milestone assurance, issue escalation and executive decision support.',o:['Governance charter','RAID log','Recovery roadmap'],f:['gov','prime','dc'],v:'raid'},
+ {n:'03',t:'Enterprise Risk, RCSA & Controls Assurance',s:'Risk framework design, RCSA facilitation, control inventory, design and evidence reviews, and remediation governance.',o:['Risk / control library','RCSA assessment','Testing-readiness pack'],f:['ent','gov'],v:'heat'},
+ {n:'04',t:'Business Requirements & Process Transformation',s:'Translate business objectives into actionable requirements, operating models and documented workflows.',o:['Business requirements document','Process maps','Traceability matrix'],f:['ent','gov'],v:'flow'},
+ {n:'05',t:'Policies, Procedures & Governance Documentation',s:'Design and refresh usable policies, standards, SOPs and control-to-process documentation.',o:['Policy / SOP suite','Document control register','Governance handbook'],f:['gov','ent'],v:'docs'},
+ {n:'06',t:'Operational Resilience & Third-Party Risk',s:'Assess critical services, vendor dependencies and continuity. Establish practical response and recovery governance.',o:['Critical dependency map','Supplier risk assessment','BCP gap assessment'],f:['ent','dc','gov'],v:'net'}];
+function vis(k){var c='stroke="var(--s-accent)" stroke-width="2" fill="none" stroke-linecap="round"',m='stroke="var(--s-muted)" stroke-width="1.5" fill="none"',o='';
+ if(k==='life'){o='<line x1="10" y1="60" x2="230" y2="60" '+m+'/>';for(var i=0;i<6;i++)o+='<circle cx="'+(20+i*40)+'" cy="60" r="'+(i>1&&i<5?7:5)+'" '+(i>1&&i<5?'fill="var(--s-accent)" stroke="none"':m)+'/>';o+='<path d="M60 36 H180" '+c+' stroke-dasharray="4 5"/>'}
+ if(k==='raid'){['R','A','I','D'].forEach(function(l,i){var x=40+(i%2)*80,y=14+Math.floor(i/2)*52;o+='<rect x="'+x+'" y="'+y+'" width="70" height="44" rx="6" '+(i===0?c:m)+'/><text x="'+(x+35)+'" y="'+(y+29)+'" text-anchor="middle" font-family="Geist Mono,monospace" font-size="14" fill="var(--s-ink)">'+l+'</text>'})}
+ if(k==='heat'){var a=[.15,.3,.5,.8,.1,.25,.6,.5,.1,.2,.35,.55,.05,.1,.2,.3];for(var j=0;j<16;j++)o+='<rect x="'+(50+(j%4)*34)+'" y="'+(10+Math.floor(j/4)*26)+'" width="30" height="22" rx="3" fill="var(--s-accent)" fill-opacity="'+a[j]+'"/>'}
+ if(k==='flow'){o='<rect x="10" y="44" width="52" height="32" rx="6" '+m+'/><rect x="94" y="44" width="52" height="32" rx="6" '+c+'/><rect x="178" y="44" width="52" height="32" rx="6" '+m+'/><path d="M62 60h32M146 60h32" '+c+'/><path d="M170 54l8 6-8 6" '+c+'/>'}
+ if(k==='docs'){for(var q=0;q<3;q++)o+='<rect x="'+(60+q*22)+'" y="'+(14+q*10)+'" width="92" height="92" rx="6" fill="var(--s-surface)" '+(q===2?c:m)+'/>';o+='<path d="M136 52h48M136 66h38M136 80h44" '+m+'/>'}
+ if(k==='net'){var pts=[[40,30],[120,18],[200,34],[70,90],[150,98],[210,84]];[[0,1],[1,2],[0,3],[1,4],[2,5],[3,4],[4,5],[1,3]].forEach(function(e){o+='<line x1="'+pts[e[0]][0]+'" y1="'+pts[e[0]][1]+'" x2="'+pts[e[1]][0]+'" y2="'+pts[e[1]][1]+'" '+m+'/>'});pts.forEach(function(p,i){o+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(i===4?9:6)+'" '+(i===4?'fill="var(--s-accent)" stroke="none"':'fill="var(--s-surface)" '+m)+'/>'})}
+ return '<svg viewBox="0 0 240 120" aria-hidden="true">'+o+'</svg>'}
+$('#cards').innerHTML=P.map(function(p){return '<article class="card" data-f="'+p.f.join(' ')+'"><div class="vis">'+vis(p.v)+'</div><div class="bd"><span class="n">PRACTICE '+p.n+'</span><h3>'+p.t.replace(/&/g,'&amp;')+'</h3><p>'+p.s+'</p><ul>'+p.o.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul><a class="go" href="#practices">Open service detail <span class="ar">→</span></a></div></article>'}).join('');
+$$('.chip').forEach(function(b){b.addEventListener('click',function(){
+  $$('.chip').forEach(function(x){x.setAttribute('aria-pressed',x===b)});var f=b.dataset.f;
+  $$('.card').forEach(function(c){c.classList.toggle('hide',f!=='all'&&c.dataset.f.split(' ').indexOf(f)<0)})})});
+
+/* ---- lifecycle ---- */
+var L=[
+ ['Plan','Aligning scope, funding and delivery assumptions before commitments harden.','Unowned assumptions that surface as late change requests.','Stage-gate decision pack for the planning gate.'],
+ ['Design coordination','Keeping multiple design parties aligned on interfaces and dependencies.','Interface gaps between vendors that nobody owns.','Dependency map and open-decision log.'],
+ ['Build oversight','Independent visibility into progress, issues and escalations during construction.','Issues that stay local until they threaten the milestone.','RAID log and executive status reporting.'],
+ ['Commissioning readiness','Confirming that controls, evidence and responsibilities are in place before testing.','Readiness assumed rather than evidenced.','Commissioning control checklist and readiness dashboard.'],
+ ['Go-live','Clear decision rights and a go / no-go pack leaders can trust.','Unclear authority at the moment of decision.','Go-live control checklist and decision memo.'],
+ ['Stabilize','Closing actions, learning lessons and handing over to steady-state governance.','Open actions that quietly lapse after launch.','Remediation tracker and governance handover.']];
+var rail=$('#rail'),lp=$('#lpanel');
+rail.innerHTML=L.map(function(l,i){return '<button role="tab" id="t'+i+'" aria-selected="'+(i===3)+'" data-i="'+i+'"><small>STAGE '+(i+1)+'</small>'+l[0]+'</button>'}).join('');
+function showStage(i){$$('#rail button').forEach(function(b){b.setAttribute('aria-selected',b.dataset.i==i)});var l=L[i];
+ lp.innerHTML='<div class="t"><b>'+l[0]+'</b><span class="eyebrow">Illustrative stage content</span></div><div><h4>What we look at</h4><p>'+l[1]+'</p></div><div><h4>Typical risk</h4><p>'+l[2]+'</p></div><div><h4>Governance output</h4><p>'+l[3]+'</p></div>'}
+showStage(3);
+rail.addEventListener('click',function(e){var b=e.target.closest('button');if(b)showStage(+b.dataset.i)});
+rail.addEventListener('keydown',function(e){var k=e.key,bs=$$('#rail button'),cur=bs.findIndex(function(b){return b===document.activeElement});
+ if(k==='ArrowRight'||k==='ArrowDown'){e.preventDefault();var n=bs[(cur+1)%bs.length];n.focus();showStage(+n.dataset.i)}
+ if(k==='ArrowLeft'||k==='ArrowUp'){e.preventDefault();var p=bs[(cur-1+bs.length)%bs.length];p.focus();showStage(+p.dataset.i)}});
+var sw=$('#ovsw');sw.addEventListener('click',function(){var on=sw.getAttribute('aria-checked')!=='true';sw.setAttribute('aria-checked',on);$('#ovbox').classList.toggle('on',on)});
+
+/* ---- audiences ---- */
+var A=[
+ {t:'Government agencies',m:'Accountable governance, controls and procurement-ready documentation.',b:['Governance and PMO risk support for complex programs','Policies, SOPs and control documentation that stand up to review','Clear deliverables and decision-ready reporting'],c:'Request capability statement'},
+ {t:'Prime contractors',m:'An independent specialist workstream that complements implementation.',q:'You lead the implementation. We strengthen the risk, governance, controls and documentation workstream.',b:['Risk, governance and documentation workstream beside yours','Independent challenge that protects shared milestones','Flexible teaming roles agreed per opportunity'],c:'Discuss teaming'},
+ {t:'Infrastructure developers & operators',m:'Risk visibility and readiness across critical project milestones.',b:['Lifecycle risk and dependency visibility','Stage-gate decision support','Commissioning and go-live readiness controls'],c:'Explore infrastructure advisory'},
+ {t:'Private & regulated enterprises',m:'RCSA, control assurance, resilience and process transformation.',b:['Risk and control libraries, RCSA and remediation governance','Requirements and operating-model design','Third-party and operational resilience assessment'],c:'Book a discovery call'}];
+var tb=$('#tabs'),ap=$('#apanel');
+tb.innerHTML=A.map(function(a,i){return '<button role="tab" aria-selected="'+(i===0)+'" data-i="'+i+'">'+a.t.replace(/&/g,'&amp;')+'</button>'}).join('');
+function showA(i){$$('#tabs button').forEach(function(b){b.setAttribute('aria-selected',b.dataset.i==i)});var a=A[i];
+ ap.innerHTML='<p class="eyebrow ac">Priority message</p><h3>'+a.m+'</h3>'+(a.q?'<p class="teaming">'+a.q+'</p>':'')+'<ul>'+a.b.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul><div><a class="btn p" href="#contact">'+a.c+' <span class="ar">→</span></a></div>'}
+showA(0);
+tb.addEventListener('click',function(e){var b=e.target.closest('button');if(b)showA(+b.dataset.i)});
+tb.addEventListener('keydown',function(e){var bs=$$('#tabs button'),cur=bs.indexOf(document.activeElement),n;
+ if(e.key==='ArrowDown'||e.key==='ArrowRight')n=bs[(cur+1)%bs.length];else if(e.key==='ArrowUp'||e.key==='ArrowLeft')n=bs[(cur-1+bs.length)%bs.length];
+ if(n){e.preventDefault();n.focus();showA(+n.dataset.i)}});
+
+/* ---- form (demo) ---- */
+var form=$('#form');
+form.addEventListener('submit',function(e){e.preventDefault();var ok=true;
+ function chk(id,eid,cond,msg){$(eid).textContent=cond?'':msg;if(!cond)ok=false}
+ chk('nm','#e-nm',$('#nm').value.trim(),'Enter your name.');
+ chk('og','#e-og',$('#og').value.trim(),'Enter your organization.');
+ chk('em','#e-em',/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($('#em').value),'Enter a valid business email.');
+ chk('cs','#e-cs',$('#cs').checked,'Please agree so we can reply.');
+ if(ok){form.style.display='none';$('#ok').classList.add('on')}});
+
+/* ---- reveal ---- */
+if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('on');if(e.target.id==='steps')e.target.classList.add('on');io.unobserve(e.target)}})},{threshold:.15});
+ $$('.rv,#steps,.card,.panel').forEach(function(el){if(!el.classList.contains('rv')&&el.id!=='steps')el.classList.add('rv');io.observe(el)})}
+else{$$('.rv').forEach(function(e){e.classList.add('on')});$('#steps').classList.add('on')}
+
+/* ---- nav ---- */
+var nav=$('#nav');$('#burger').addEventListener('click',function(){var o=nav.classList.toggle('open');this.setAttribute('aria-expanded',o);this.textContent=o?'×':'+'});
+$$('#menu a').forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');$('#burger').textContent='+';$('#burger').setAttribute('aria-expanded','false')})});
+
+/* ---- demo controls ---- */
+var demo=$('#demo');$('#dbtn').addEventListener('click',function(){var o=demo.classList.toggle('open');this.setAttribute('aria-expanded',o)});
+function seg(id,fn){var el=$(id);el.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;$$('button',el).forEach(function(x){x.setAttribute('aria-pressed',x===b)});fn(b.dataset.v)})}
+seg('#sg-c',function(v){root.setAttribute('data-concept',v)});
+seg('#sg-t',function(v){root.setAttribute('data-theme',v)});
+var HL=[['Critical decisions. Clearer outcomes.',''],['Complexity, made actionable.',''],['Govern risk. Move forward.',''],['Build with confidence. Operate with resilience.','Review: could imply OASO operates facilities'],['Built for the work that cannot fail.','Review: reads as an inflated promise']];
+var hlist=$('#hl-list');hlist.innerHTML=HL.map(function(h,i){return '<button data-i="'+i+'" aria-pressed="'+(i===0)+'">'+h[0]+(h[1]?'<em>'+h[1]+'</em>':'')+'</button>'}).join('');
+hlist.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;$$('button',hlist).forEach(function(x){x.setAttribute('aria-pressed',x===b)});$('#h1').textContent=HL[+b.dataset.i][0]});
+if(matchMedia('(prefers-color-scheme: dark)').matches){root.setAttribute('data-theme','dark');$$('#sg-t button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.v==='dark')})}
+})();
+</script>
+</body>
+</html>
